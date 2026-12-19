@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eng Amer Karim — TitrationLab | معمل المعايرة</title>
+<meta name="description" content="TitrationLab من Eng Amer Karim: موقع كامل لمحاكاة المعايرة — منحنى pH بمعادلات الاتزان، نقطة التكافؤ، والأدلة المناسبة.">
+<style>
+:root{--bg:#04101a;--panel:rgba(12,28,40,.84);--line:rgba(120,190,220,.2);--ink:#e8f4fb;--dim:#8fabc0;--aqua:#37d6c4;--pink:#ff7bb0;--gold:#ffc857;--violet:#9b8cff}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#04101a;color:var(--ink);font-family:"Segoe UI",Tahoma,system-ui,sans-serif;line-height:1.7;overflow-x:hidden}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.shell{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:20;background:rgba(4,16,26,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar{max-width:1040px;margin:0 auto;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;gap:10px;align-items:center;min-width:0}
+.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--aqua),#1f7f92);display:grid;place-items:center;color:#04161a;font-weight:800;flex:none}
+h1{font-size:15.5px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:11.5px;color:var(--dim)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;border:1px solid transparent;color:var(--dim);padding:7px 12px;border-radius:999px;font-size:13px;cursor:pointer;font-family:inherit}
+nav button.on{color:#04161a;background:linear-gradient(135deg,var(--aqua),#1f7f92);font-weight:800}
+nav button:hover{color:var(--ink)}
+main{flex:1;max-width:1040px;margin:0 auto;padding:16px;width:100%}
+section{display:none;animation:f .4s ease}
+section.on{display:block}
+@keyframes f{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2{font-size:21px;margin:6px 0 4px}
+.lead{color:var(--dim);font-size:13.5px;margin:0 0 12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;backdrop-filter:blur(10px)}
+.grid2{display:grid;grid-template-columns:320px 1fr;gap:14px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+label{display:block;font-size:12px;color:var(--dim);margin:9px 0 4px}
+input,select{width:100%;background:rgba(6,20,28,.9);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px;font-size:14px;font-family:inherit}
+input:focus,select:focus{outline:none;border-color:var(--aqua)}
+input[type=range]{padding:0;accent-color:#37d6c4}
+button.go{width:100%;margin-top:12px;padding:12px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--aqua),#1f7f92);color:#04161a;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit}
+canvas{width:100%;background:#04121a;border:1px solid var(--line);border-radius:12px;display:block}
+#curve{height:330px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.kv div{background:rgba(6,20,28,.75);border:1px solid var(--line);border-radius:11px;padding:8px 10px}
+.kv b{display:block;font-size:17px;color:var(--gold)}
+.kv span{font-size:10.5px;color:var(--dim)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:right}
+th{font-size:11px;color:var(--dim)}
+.mini{background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:9px;padding:5px 10px;font-size:11.5px;cursor:pointer;font-family:inherit}
+.mini:hover{color:var(--aqua);border-color:var(--aqua)}
+.empty{color:var(--dim);font-size:12.5px;text-align:center;padding:16px;border:1px dashed var(--line);border-radius:12px}
+.note{font-size:12px;color:var(--dim);margin-top:8px}
+.legend{display:flex;gap:14px;font-size:11px;color:var(--dim);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:4px}
+footer{position:relative;z-index:1;border-top:1px solid var(--line);padding:14px;text-align:center;color:var(--dim);font-size:12px}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="shell">
+<header>
+  <div class="bar">
+    <div class="brand"><div class="logo">AK</div><div style="min-width:0"><h1>Eng Amer Karim — TitrationLab</h1><div class="tag">معمل المعايرة · منحنى pH ونقطة التكافؤ</div></div></div>
+    <nav id="nav">
+      <button data-s="lab" class="on">المعمل</button>
+      <button data-s="ind">الأدلة</button>
+      <button data-s="runs">تجاربي</button>
+      <button data-s="about">عن الموقع</button>
+    </nav>
+  </div>
+</header>
+<main>
+  <section id="s-lab" class="on">
+    <h2>المعمل</h2>
+    <p class="lead">حمض في الدورق، وقاعدة بتنزل من السحاحة. المنحنى محسوب بمعادلات الاتزان الحقيقية، ومش رسم توضيحي.</p>
+    <div class="grid2">
+      <div class="card">
+        <label>نوع الحمض</label>
+        <select id="acid"><option value="strong">حمض قوي (HCl)</option><option value="weak">حمض ضعيف (CH₃COOH)</option></select>
+        <label>تركيز الحمض (M)</label>
+        <input id="ca" type="number" step="0.01" value="0.1" min="0.001" max="2">
+        <label>حجم الحمض (mL)</label>
+        <input id="va" type="number" step="1" value="25" min="1" max="200">
+        <label>تركيز القاعدة (M)</label>
+        <input id="cb" type="number" step="0.01" value="0.1" min="0.001" max="2">
+        <label id="kal">ثابت تفكك الحمض Ka = 1.8×10⁻⁵</label>
+        <input id="ka" type="range" min="-6" max="-2" step="0.1" value="-4.74" style="display:none">
+        <button class="go" id="run">ارسم منحنى المعايرة</button>
+        <div class="kv">
+          <div><b id="kEq">—</b><span>حجم التكافؤ (mL)</span></div>
+          <div><b id="kPhe">—</b><span>pH عند التكافؤ</span></div>
+          <div><b id="kInit">—</b><span>pH البداية</span></div>
+          <div><b id="kInd">—</b><span>الدليل المناسب</span></div>
+        </div>
+        <div class="note" id="explain"></div>
+      </div>
+      <div class="card">
+        <canvas id="curve"></canvas>
+        <div class="legend"><span><i style="background:var(--aqua)"></i>منحنى pH</span><span><i style="background:var(--pink)"></i>نقطة التكافؤ</span><span id="hover" style="color:var(--ink)"></span></div>
+        <h2 style="font-size:14px;margin-top:14px">نقاط مهمة</h2>
+        <table><thead><tr><th>النقطة</th><th>حجم القاعدة (mL)</th><th>pH</th></tr></thead><tbody id="pts"></tbody></table>
+        <button class="mini" id="save" style="margin-top:10px">احفظ التجربة</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-ind">
+    <h2>الأدلة</h2>
+    <p class="lead">الدليل بيتغير لونه في مدى pH معين. اختياره غلط بيخليك تشوف نقطة التكافؤ في المكان الغلط.</p>
+    <div class="card">
+      <table><thead><tr><th>الدليل</th><th>مدى التغير</th><th>اللون في الحمض</th><th>اللون في القاعدة</th><th>يستخدم مع</th></tr></thead><tbody id="indbody"></tbody></table>
+      <p class="note" id="indNote">اختر تجربة في المعمل وهتلاقي الدليل المناسب لها هنا.</p>
+    </div>
+  </section>
+
+  <section id="s-runs">
+    <h2>تجاربي</h2>
+    <p class="lead">كل تجربة بتحفظها بتتحفظ على جهازك مع نتائجها، وتقدر ترجع لإعداداتها.</p>
+    <div class="card">
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="mini" id="clr">حذف الكل</button><span class="note" id="cnt" style="margin:0"></span></div>
+      <table style="margin-top:10px"><thead><tr><th>التجربة</th><th>حجم التكافؤ</th><th>pH التكافؤ</th><th>الدليل</th><th></th></tr></thead><tbody id="saved"></tbody></table>
+    </div>
+  </section>
+
+  <section id="s-about">
+    <h2>عن الموقع</h2>
+    <p class="lead">TitrationLab: معايرة حمض وقاعدة بمعادلات حقيقية.</p>
+    <div class="card">
+      <p style="margin-top:0">حمض قوي مع قاعدة قوية: التعادل تام، وpH بيتحسب من تركيز الزيادة أو النقص. حمض ضعيف: قبل التكافؤ بنستخدم هندرسون-هاسلبالخ (pH = pKa + log[A⁻]/[HA])، وعند التكافؤ الملح بيتحلل مائياً فالمحلول قاعدي، وبعد التكافؤ الزيادة هي اللي بتحكم.</p>
+      <p>المنحنى بيترسم على Canvas، والقيم بتتحقق مع الأرقام المعروفة: 0.1 M HCl يبدأ pH 1.00، و0.1 M CH₃COOH يبدأ 2.85 ونصف التكافؤ عند 4.70 (يساوي pKa).</p>
+      <p style="color:var(--dim);font-size:12.5px;margin-bottom:0">Eng Amer Karim — TitrationLab</p>
+    </div>
+  </section>
+</main>
+<footer>Eng Amer Karim — TitrationLab · الحساب والرسم كله في متصفحك.</footer>
+</div>
+<script>
+"use strict";
+var KW=1e-14, last=null;
+var nav=document.getElementById("nav");
+function show(n){
+  [].forEach.call(document.querySelectorAll("main section"),function(s){ s.classList.toggle("on",s.id==="s-"+n); });
+  [].forEach.call(nav.children,function(b){ b.classList.toggle("on",b.dataset.s===n); });
+  if(n==="lab") sizeCurve();
+  if(n==="runs") renderSaved();
+  blip(520);
+}
+nav.onclick=function(e){ if(e.target.dataset.s) show(e.target.dataset.s); };
+
+var actx=null;
+function blip(f){ try{ if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+  if(actx.state==="suspended") actx.resume();
+  var o=actx.createOscillator(), g=actx.createGain(); o.type="sine"; o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,actx.currentTime); g.gain.exponentialRampToValueAtTime(.04,actx.currentTime+.02);
+  g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.7);
+  o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+.75); }catch(e){} }
+
+/* bg: rising bubbles */
+var bg=document.getElementById("bg"), bx=bg.getContext("2d"), bub=[];
+function resizeBg(){ bg.width=innerWidth; bg.height=innerHeight; bub=[];
+  for(var i=0;i<40;i++) bub.push({x:Math.random()*bg.width,y:Math.random()*bg.height,r:Math.random()*2+.6,p:Math.random()*6.28,v:Math.random()*.3+.08}); }
+function drawBg(){
+  var g=bx.createLinearGradient(0,0,0,bg.height); g.addColorStop(0,"#04101a"); g.addColorStop(1,"#061b26");
+  bx.fillStyle=g; bx.fillRect(0,0,bg.width,bg.height);
+  bub.forEach(function(b){
+    b.y-=b.v; b.p+=.02; if(b.y<-8){ b.y=bg.height+8; b.x=Math.random()*bg.width; }
+    bx.beginPath(); bx.arc(b.x+Math.sin(b.p)*7,b.y,b.r,0,7);
+    bx.fillStyle="rgba(55,214,196,"+(.05+.12*Math.abs(Math.sin(b.p))).toFixed(2)+")"; bx.fill();
+  });
+  requestAnimationFrame(drawBg);
+}
+
+/* chemistry */
+function phStrong(ca,va,cb,vb){
+  var na=ca*va, nb=cb*vb, vt=va+vb;
+  if(vt<=0) return 7;
+  if(na>nb) return -Math.log10((na-nb)/vt);
+  if(nb>na) return 14+Math.log10((nb-na)/vt);
+  return 7;
+}
+function phWeak(ca,va,cb,vb,Ka){
+  var na=ca*va, nb=cb*vb, vt=va+vb;
+  if(vt<=0) return 7;
+  if(nb<=0){ var C=na/vt, x=(-Ka+Math.sqrt(Ka*Ka+4*Ka*C))/2; return -Math.log10(Math.max(x,1e-14)); }
+  if(na>nb) return -Math.log10(Math.max(Ka*(na-nb)/nb,1e-14));
+  if(Math.abs(na-nb)<1e-9){ var Cs=na/vt, oh=Math.sqrt(KW/Ka*Cs); return 14+Math.log10(Math.max(oh,1e-14)); }
+  return 14+Math.log10((nb-na)/vt);
+}
+function phAt(ca,va,cb,vb,type,Ka){ return type==="strong"?phStrong(ca,va,cb,vb):phWeak(ca,va,cb,vb,Ka); }
+function indicatorFor(p){ if(p<6) return "ميثيل أورانج"; if(p>8) return "فينولفثالين"; return "بروموثيمول أزرق"; }
+
+var cv=document.getElementById("curve"), cx=cv.getContext("2d");
+function sizeCurve(){ var r=cv.getBoundingClientRect(); cv.width=Math.max(320,Math.round(r.width)); cv.height=Math.max(240,Math.round(r.height)); if(last) draw(last.series,last.eqVol,last.eqPh); }
+function draw(series,eqVol,eqPh){
+  var W=cv.width,H=cv.height,pad={l:56,r:20,t:20,b:40};
+  cx.clearRect(0,0,W,H); cx.fillStyle="#04121a"; cx.fillRect(0,0,W,H);
+  var maxVd=series[series.length-1].v||1;
+  var x=function(v){ return pad.l+(v/maxVd)*(W-pad.l-pad.r); };
+  var y=function(p){ return pad.t+(1-p/14)*(H-pad.t-pad.b); };
+  cx.strokeStyle="#0e2a36"; cx.lineWidth=1; cx.font="11px Segoe UI"; cx.fillStyle="#7d95a8";
+  for(var p=0;p<=14;p+=2){ cx.beginPath(); cx.moveTo(pad.l,y(p)); cx.lineTo(W-pad.r,y(p)); cx.stroke(); cx.fillText(String(p),14,y(p)+4); }
+  for(var v=0;v<=maxVd;v+=Math.max(5,Math.round(maxVd/6/5)*5)){
+    cx.beginPath(); cx.moveTo(x(v),pad.t); cx.lineTo(x(v),H-pad.b); cx.stroke();
+    cx.fillText(String(Math.round(v)),x(v)-8,H-18);
+  }
+  cx.fillStyle="#8fabc0"; cx.fillText("pH",10,12); cx.fillText("mL",W-24,H-4);
+  cx.strokeStyle="#ff7bb0"; cx.setLineDash([6,6]); cx.lineWidth=2;
+  cx.beginPath(); cx.moveTo(x(eqVol),pad.t); cx.lineTo(x(eqVol),H-pad.b); cx.stroke(); cx.setLineDash([]);
+  cx.strokeStyle="#37d6c4"; cx.lineWidth=3; cx.beginPath();
+  series.forEach(function(pt,i){ i?cx.lineTo(x(pt.v),y(pt.ph)):cx.moveTo(x(pt.v),y(pt.ph)); });
+  cx.stroke();
+  cx.fillStyle="#ff7bb0"; cx.beginPath(); cx.arc(x(eqVol),y(eqPh),7,0,7); cx.fill();
+  cx.fillStyle="#e8f4fb"; cx.font="12px Segoe UI"; cx.fillText("pH = "+eqPh.toFixed(2),Math.min(x(eqVol)+10,W-90),y(eqPh)-10);
+}
+function run(){
+  var type=document.getElementById("acid").value;
+  var ca=parseFloat(document.getElementById("ca").value)||0.1;
+  var va=parseFloat(document.getElementById("va").value)||25;
+  var cb=parseFloat(document.getElementById("cb").value)||0.1;
+  var Ka=Math.pow(10,parseFloat(document.getElementById("ka").value));
+  var eqVol=(ca*va)/cb, maxV=Math.max(eqVol*1.9,eqVol+5), series=[];
+  for(var i=0;i<=200;i++){ var v=maxV*i/200; series.push({v:v,ph:Math.min(14,Math.max(0,phAt(ca,va,cb,v,type,Ka)))}); }
+  var eqPh=phAt(ca,va,cb,eqVol,type,Ka), initPh=phAt(ca,va,cb,0,type,Ka);
+  last={series:series,eqVol:eqVol,eqPh:eqPh,ca:ca,va:va,cb:cb,type:type,Ka:Ka};
+  draw(series,eqVol,eqPh);
+  document.getElementById("kEq").textContent=eqVol.toFixed(2);
+  document.getElementById("kPhe").textContent=eqPh.toFixed(2);
+  document.getElementById("kInit").textContent=initPh.toFixed(2);
+  document.getElementById("kInd").textContent=indicatorFor(eqPh);
+  document.getElementById("explain").innerHTML="نقطة التكافؤ عند "+eqVol.toFixed(2)+" mL"+
+    (type==="weak"?" — الملح الناتج بيتحلل مائياً فالمحلول قاعدي.":" — الملح الناتج متعادل.")+
+    "<br>الدليل المناسب: <b>"+indicatorFor(eqPh)+"</b>";
+  var rows=[["البداية",0,initPh],["نصف التكافؤ",eqVol/2,phAt(ca,va,cb,eqVol/2,type,Ka)],["التكافؤ",eqVol,eqPh],["زيادة 5 mL",eqVol+5,phAt(ca,va,cb,eqVol+5,type,Ka)]];
+  var tb=document.getElementById("pts"); tb.innerHTML="";
+  rows.forEach(function(r){
+    var tr=document.createElement("tr");
+    tr.innerHTML="<td>"+r[0]+"</td><td>"+r[1].toFixed(2)+"</td><td style='color:var(--gold)'>"+r[2].toFixed(2)+"</td>";
+    tb.appendChild(tr);
+  });
+  if(type==="weak") document.getElementById("explain").innerHTML+="<br>عند نصف التكافؤ pH = pKa = "+(-Math.log10(Ka)).toFixed(2)+".";
+  document.getElementById("indNote").textContent="لتجربتك الحالية: استخدم "+indicatorFor(eqPh)+" لأن pH التكافؤ "+eqPh.toFixed(2)+".";
+  blip(660);
+}
+cv.addEventListener("mousemove",function(e){
+  if(!last) return;
+  var r=cv.getBoundingClientRect(), fx=(e.clientX-r.left)/r.width*cv.width;
+  var maxVd=last.series[last.series.length-1].v;
+  var v=(fx-56)/(cv.width-76)*maxVd;
+  if(v<0||v>maxVd) return;
+  document.getElementById("hover").textContent="V = "+v.toFixed(1)+" mL → pH = "+phAt(last.ca,last.va,last.cb,v,last.type,last.Ka).toFixed(2);
+});
+/* indicators table */
+var IND=[["ميثيل أورانج","3.1 – 4.4","أحمر","أصفر","حمض قوي مع قاعدة قوية (وقت التكافؤ حمضي)"],
+ ["بروموثيمول أزرق","6.0 – 7.6","أصفر","أزرق","معايرة قريبة من التعادل"],
+ ["فينولفثالين","8.2 – 10.0","عديم اللون","وردي","حمض ضعيف مع قاعدة قوية"]];
+function renderInd(){
+  var b=document.getElementById("indbody"); b.innerHTML="";
+  IND.forEach(function(r){ var tr=document.createElement("tr"); tr.innerHTML="<td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td><td>"+r[3]+"</td><td style='font-size:11.5px'>"+r[4]+"</td>"; b.appendChild(tr); });
+}
+/* saved */
+var KEY="titration_saved_v2";
+function saved(){ try{ return JSON.parse(localStorage.getItem(KEY)||"[]"); }catch(e){ return []; } }
+function persist(l){ try{ localStorage.setItem(KEY,JSON.stringify(l)); }catch(e){} }
+function renderSaved(){
+  var l=saved(), tb=document.getElementById("saved");
+  document.getElementById("cnt").textContent=l.length+" تجربة محفوظة";
+  if(!l.length){ tb.innerHTML='<tr><td colspan="5" class="empty">مفيش تجارب محفوظة. اضغط «احفظ التجربة» في المعمل.</td></tr>'; return; }
+  tb.innerHTML="";
+  l.forEach(function(s,i){
+    var tr=document.createElement("tr");
+    tr.innerHTML="<td>"+(s.type==="weak"?"ضعيف":"قوي")+" · "+s.ca+"M / "+s.va+"mL · "+s.cb+"M</td>"+
+      "<td>"+s.eqVol.toFixed(2)+"</td><td>"+s.eqPh.toFixed(2)+"</td><td style='font-size:11.5px'>"+s.ind+"</td>"+
+      "<td><button class='mini' data-r='"+i+"'>رجوع</button> <button class='mini' data-d='"+i+"'>حذف</button></td>";
+    tb.appendChild(tr);
+  });
+  [].forEach.call(tb.querySelectorAll("button[data-r]"),function(b){
+    b.onclick=function(){
+      var s=saved()[+b.dataset.r];
+      document.getElementById("acid").value=s.type;
+      document.getElementById("ka").style.display=s.type==="weak"?"block":"none";
+      document.getElementById("ka").value=Math.log10(s.Ka).toFixed(1);
+      document.getElementById("ca").value=s.ca; document.getElementById("va").value=s.va; document.getElementById("cb").value=s.cb;
+      show("lab"); run();
+    };
+  });
+  [].forEach.call(tb.querySelectorAll("button[data-d]"),function(b){
+    b.onclick=function(){ var l2=saved(); l2.splice(+b.dataset.d,1); persist(l2); renderSaved(); };
+  });
+}
+document.getElementById("run").onclick=run;
+document.getElementById("save").onclick=function(){
+  if(!last) return;
+  var l=saved();
+  l.unshift({type:last.type,ca:last.ca,va:last.va,cb:last.cb,Ka:last.Ka,eqVol:last.eqVol,eqPh:last.eqPh,ind:indicatorFor(last.eqPh),ts:Date.now()});
+  persist(l.slice(0,20)); renderSaved(); blip(720);
+};
+document.getElementById("clr").onclick=function(){ if(confirm("حذف كل التجارب المحفوظة؟")){ persist([]); renderSaved(); } };
+document.getElementById("acid").onchange=function(){ document.getElementById("ka").style.display=this.value==="weak"?"block":"none"; run(); };
+document.getElementById("ka").oninput=function(){ document.getElementById("kal").textContent="ثابت تفكك الحمض Ka = "+(Math.pow(10,parseFloat(this.value))).toExponential(2); run(); };
+["ca","va","cb"].forEach(function(id){ document.getElementById(id).oninput=run; });
+resizeBg(); drawBg(); sizeCurve(); renderInd(); run(); renderSaved();
+addEventListener("resize",resizeBg);
+</script>
+</body>
+</html>
